@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HBX Scalper X • Enterprise Cloud Trading Terminal</title>
+    <script>
+      // Elegant polyfill to handle cases where external runtime scripts, browser extensions,
+      // or preview environment containers attempt to patch/substitute window.fetch,
+      // which would otherwise crash with "Cannot set property fetch of #<Window> which has only a getter".
+      (function() {
+        try {
+          var originalFetch = window.fetch;
+          var customFetch = originalFetch ? originalFetch.bind(window) : null;
+          Object.defineProperty(window, 'fetch', {
+            get: function() {
+              return customFetch;
+            },
+            set: function(val) {
+              customFetch = val;
+            },
+            configurable: true,
+            enumerable: true
+          });
+        } catch (e) {
+          console.warn('[HBX Bootloader] Failed to define window.fetch descriptors:', e);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

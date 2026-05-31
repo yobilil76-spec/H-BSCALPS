@@ -1,0 +1,6 @@
+{
+  "name": "HBX Scalper X",
+  "description": "Premium Enterprise-Grade PWA Forex, Gold & Crypto Cloud Trading Terminal",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

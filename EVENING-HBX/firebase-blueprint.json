@@ -1,0 +1,170 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "HBX user database entries",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique user identifier" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "country": { "type": "string" },
+        "isVerified": { "type": "boolean" },
+        "twoFactorEnabled": { "type": "boolean" },
+        "subscriptionStatus": { "type": "string", "enum": ["ACTIVE", "PENDING", "INACTIVE"] },
+        "role": { "type": "string", "enum": ["USER", "ADMIN"] }
+      },
+      "required": ["id", "fullName", "email", "subscriptionStatus", "role"]
+    },
+    "BrokerAccount": {
+      "title": "BrokerAccount",
+      "description": "Institutional MetaTrader 5 broker terminals linked with HBX bots",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string", "description": "UID of the user who owns this bridge" },
+        "brokerName": { "type": "string" },
+        "accountNo": { "type": "string" },
+        "accountType": { "type": "string", "enum": ["LIVE", "DEMO", "PROP_FIRM"] },
+        "server": { "type": "string" },
+        "status": { "type": "string", "enum": ["CONNECTED", "DISCONNECTED", "DISCONNECTED_ERROR"] },
+        "balance": { "type": "number" },
+        "equity": { "type": "number" },
+        "margin": { "type": "number" },
+        "freeMargin": { "type": "number" },
+        "floatingPl": { "type": "number" },
+        "currency": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "brokerName", "accountNo", "accountType", "server", "status", "balance", "equity"]
+    },
+    "BotConfig": {
+      "title": "BotConfig",
+      "description": "HBX quantitative trading bot configurations",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "brokerAccountId": { "type": "string" },
+        "symbol": { "type": "string" },
+        "active": { "type": "boolean" },
+        "emaFast": { "type": "number" },
+        "emaMedium": { "type": "number" },
+        "emaSlow": { "type": "number" },
+        "rsiFilter": { "type": "boolean" },
+        "rsiPeriod": { "type": "number" },
+        "rsiOverbought": { "type": "number" },
+        "rsiOversold": { "type": "number" },
+        "atrFilter": { "type": "boolean" },
+        "spreadLimit": { "type": "number" },
+        "economicNewsFilter": { "type": "boolean" },
+        "sessionFilter": { "type": "array" },
+        "consecutiveLossStop": { "type": "number" },
+        "dailyDrawdownLimit": { "type": "number" },
+        "dailyProfitTarget": { "type": "number" },
+        "totalTrades": { "type": "number" },
+        "winRate": { "type": "number" },
+        "profitDaysCount": { "type": "number" }
+      },
+      "required": ["id", "ownerId", "name", "brokerAccountId", "symbol", "active"]
+    },
+    "TradePosition": {
+      "title": "TradePosition",
+      "description": "Active open trading positions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "botId": { "type": "string" },
+        "botName": { "type": "string" },
+        "brokerAccountId": { "type": "string" },
+        "symbol": { "type": "string" },
+        "direction": { "type": "string", "enum": ["BUY", "SELL"] },
+        "volume": { "type": "number" },
+        "entryPrice": { "type": "number" },
+        "currentPrice": { "type": "number" },
+        "sl": { "type": "number" },
+        "tp": { "type": "number" },
+        "pnl": { "type": "number" },
+        "timeOpen": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "botId", "brokerAccountId", "symbol", "direction", "volume", "entryPrice", "currentPrice", "pnl"]
+    },
+    "ClosedTrade": {
+      "title": "ClosedTrade",
+      "description": "Historically closed completed trades",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "botId": { "type": "string" },
+        "botName": { "type": "string" },
+        "symbol": { "type": "string" },
+        "direction": { "type": "string", "enum": ["BUY", "SELL"] },
+        "volume": { "type": "number" },
+        "entryPrice": { "type": "number" },
+        "closePrice": { "type": "number" },
+        "pnl": { "type": "number" },
+        "timeOpen": { "type": "string", "format": "date-time" },
+        "timeClose": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["WIN", "LOSS"] }
+      },
+      "required": ["id", "ownerId", "botId", "symbol", "direction", "volume", "entryPrice", "closePrice", "pnl", "timeOpen", "timeClose"]
+    },
+    "NewsEvent": {
+      "title": "NewsEvent",
+      "description": "Economics and High Impact calendar announcements",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "impact": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+        "currency": { "type": "string" },
+        "time": { "type": "string" }
+      },
+      "required": ["id", "title", "impact", "currency", "time"]
+    },
+    "SystemOption": {
+      "title": "SystemOption",
+      "description": "Global settings such as emergency kill switch",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "globalKillSwitch": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "globalKillSwitch"]
+    }
+  },
+  "firestore": {
+    "users": {
+      "schema": "User",
+      "description": "Collection of user account records"
+    },
+    "brokers": {
+      "schema": "BrokerAccount",
+      "description": "Linked institutional broker portals"
+    },
+    "bots": {
+      "schema": "BotConfig",
+      "description": "Configured quant trading robots"
+    },
+    "positions": {
+      "schema": "TradePosition",
+      "description": "Currently active live trades"
+    },
+    "history": {
+      "schema": "ClosedTrade",
+      "description": "Completed historical trades log"
+    },
+    "news": {
+      "schema": "NewsEvent",
+      "description": "Synced calendar high-impact elements"
+    },
+    "options": {
+      "schema": "SystemOption",
+      "description": "Global operational state like emergency stop toggles"
+    }
+  }
+}

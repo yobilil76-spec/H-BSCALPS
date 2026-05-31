@@ -1,0 +1,182 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Catch-All Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions for data model validation
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 64;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'fullName', 'email', 'country', 'isVerified', 'twoFactorEnabled', 'subscriptionStatus', 'role'])
+          && data.keys().size() == 8
+          && data.id is string && data.id.size() <= 64
+          && data.fullName is string && data.fullName.size() <= 128
+          && data.email is string && data.email.size() <= 128
+          && data.country is string && data.country.size() <= 64
+          && data.isVerified is bool
+          && data.twoFactorEnabled is bool
+          && data.subscriptionStatus in ['ACTIVE', 'PENDING', 'INACTIVE']
+          && data.role in ['USER', 'ADMIN'];
+    }
+
+    function isValidBroker(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'brokerName', 'accountNo', 'accountType', 'server', 'status', 'balance', 'equity', 'margin', 'freeMargin', 'floatingPl', 'currency', 'createdAt'])
+          && data.keys().size() == 14
+          && data.id is string && data.id.size() <= 64
+          && data.ownerId is string && data.ownerId.size() <= 64
+          && data.brokerName is string && data.brokerName.size() <= 64
+          && data.accountNo is string && data.accountNo.size() <= 64
+          && data.accountType in ['LIVE', 'DEMO', 'PROP_FIRM']
+          && data.server is string && data.server.size() <= 128
+          && data.status in ['CONNECTED', 'DISCONNECTED', 'DISCONNECTED_ERROR']
+          && data.balance is number
+          && data.equity is number
+          && data.margin is number
+          && data.freeMargin is number
+          && data.floatingPl is number
+          && data.currency is string && data.currency.size() <= 8
+          && data.createdAt is string;
+    }
+
+    function isValidBot(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'brokerAccountId', 'symbol', 'active', 'emaFast', 'emaMedium', 'emaSlow', 'rsiFilter', 'rsiPeriod', 'rsiOverbought', 'rsiOversold', 'atrFilter', 'spreadLimit', 'economicNewsFilter', 'sessionFilter', 'consecutiveLossStop', 'dailyDrawdownLimit', 'dailyProfitTarget', 'totalTrades', 'winRate', 'profitDaysCount'])
+          && data.keys().size() == 23
+          && data.id is string && data.id.size() <= 64
+          && data.ownerId is string && data.ownerId.size() <= 64
+          && data.name is string && data.name.size() <= 128
+          && data.brokerAccountId is string && data.brokerAccountId.size() <= 64
+          && data.symbol is string && data.symbol.size() <= 32
+          && data.active is bool
+          && data.emaFast is number
+          && data.emaMedium is number
+          && data.emaSlow is number
+          && data.rsiFilter is bool
+          && data.rsiPeriod is number
+          && data.rsiOverbought is number
+          && data.rsiOversold is number
+          && data.atrFilter is bool
+          && data.spreadLimit is number
+          && data.economicNewsFilter is bool
+          && data.sessionFilter is list
+          && data.consecutiveLossStop is number
+          && data.dailyDrawdownLimit is number
+          && data.dailyProfitTarget is number
+          && data.totalTrades is number
+          && data.winRate is number
+          && data.profitDaysCount is number;
+    }
+
+    function isValidPosition(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'botId', 'botName', 'brokerAccountId', 'symbol', 'direction', 'volume', 'entryPrice', 'currentPrice', 'sl', 'tp', 'pnl', 'timeOpen'])
+          && data.keys().size() == 14
+          && data.id is string && data.id.size() <= 64
+          && data.ownerId is string && data.ownerId.size() <= 64
+          && data.botId is string && data.botId.size() <= 64
+          && data.botName is string && data.botName.size() <= 128
+          && data.brokerAccountId is string && data.brokerAccountId.size() <= 64
+          && data.symbol is string && data.symbol.size() <= 32
+          && data.direction in ['BUY', 'SELL']
+          && data.volume is number
+          && data.entryPrice is number
+          && data.currentPrice is number
+          && data.sl is number
+          && data.tp is number
+          && data.pnl is number
+          && data.timeOpen is string;
+    }
+
+    function isValidHistory(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'botId', 'botName', 'symbol', 'direction', 'volume', 'entryPrice', 'closePrice', 'pnl', 'timeOpen', 'timeClose', 'status'])
+          && data.keys().size() == 13
+          && data.id is string && data.id.size() <= 64
+          && data.ownerId is string && data.ownerId.size() <= 64
+          && data.botId is string && data.botId.size() <= 64
+          && data.botName is string && data.botName.size() <= 128
+          && data.symbol is string && data.symbol.size() <= 32
+          && data.direction in ['BUY', 'SELL']
+          && data.volume is number
+          && data.entryPrice is number
+          && data.closePrice is number
+          && data.pnl is number
+          && data.timeOpen is string
+          && data.timeClose is string
+          && data.status in ['WIN', 'LOSS'];
+    }
+
+    function isValidNews(data) {
+      return data.keys().hasAll(['id', 'title', 'impact', 'currency', 'time'])
+          && data.keys().size() == 5
+          && data.id is string && data.id.size() <= 64
+          && data.title is string && data.title.size() <= 256
+          && data.impact in ['HIGH', 'MEDIUM', 'LOW']
+          && data.currency is string && data.currency.size() <= 8
+          && data.time is string;
+    }
+
+    function isValidOption(data) {
+      return data.keys().hasAll(['id', 'globalKillSwitch', 'updatedAt'])
+          && data.keys().size() == 3
+          && data.id is string && data.id.size() <= 64
+          && data.globalKillSwitch is bool
+          && data.updatedAt is string;
+    }
+
+    // Collection Endpoints rules
+    match /users/{userId} {
+      allow read: if true;
+      allow create: if isValidId(userId) && isValidUser(request.resource.data) && request.resource.data.id == userId;
+      allow update: if isValidId(userId) && isValidUser(request.resource.data) && request.resource.data.id == userId
+                     && request.resource.data.role == resource.data.role; // Prevent privilege escalation
+      allow delete: if true;
+    }
+
+    match /brokers/{brokerId} {
+      allow read: if true;
+      allow create: if isValidId(brokerId) && isValidBroker(request.resource.data) && request.resource.data.id == brokerId;
+      allow update: if isValidId(brokerId) && isValidBroker(request.resource.data) && request.resource.data.id == brokerId
+                     && request.resource.data.createdAt == resource.data.createdAt
+                     && request.resource.data.ownerId == resource.data.ownerId; // Enforce immutability
+      allow delete: if true;
+    }
+
+    match /bots/{botId} {
+      allow read: if true;
+      allow create: if isValidId(botId) && isValidBot(request.resource.data) && request.resource.data.id == botId;
+      allow update: if isValidId(botId) && isValidBot(request.resource.data) && request.resource.data.id == botId
+                     && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if true;
+    }
+
+    match /positions/{posId} {
+      allow read: if true;
+      allow create: if isValidId(posId) && isValidPosition(request.resource.data) && request.resource.data.id == posId;
+      allow update: if isValidId(posId) && isValidPosition(request.resource.data) && request.resource.data.id == posId
+                     && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if true;
+    }
+
+    match /history/{histId} {
+      allow read: if true;
+      allow create: if isValidId(histId) && isValidHistory(request.resource.data) && request.resource.data.id == histId;
+      allow update, delete: if false; // Strictly forbid history modification or delete (immutability)
+    }
+
+    match /news/{newsId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(newsId) && isValidNews(request.resource.data) && request.resource.data.id == newsId;
+    }
+
+    match /options/{optId} {
+      allow read: if true;
+      allow create: if isValidId(optId) && isValidOption(request.resource.data) && request.resource.data.id == optId;
+      allow update: if isValidId(optId) && isValidOption(request.resource.data) && request.resource.data.id == optId;
+      allow delete: if true;
+    }
+  }
+}
